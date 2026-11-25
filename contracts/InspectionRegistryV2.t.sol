@@ -265,5 +265,44 @@ contract InspectionRegistryV2Test {
 
         VmWeek10.Log[] memory logs = vm.getRecordedLogs();
         require(logs.length == 0, "unexpected contract log");
+
+        // --- Tambahan Individual (Pilihan C: Pemulihan Hak Vendor) ---
     }
-}
+    function testAdminCanRegrantRevokedVendorRole() public {
+        _submit();
+        // 1. Admin mencabut VENDOR_ROLE
+        registry.revokeRole(VENDOR_ROLE, VENDOR);
+
+        // 2. Vendor gagal submit record baru saat role dicabut
+        bytes32 newId = keccak256("LIFT-02");
+        vm.prank(VENDOR);
+        (bool okFail, bytes memory dataFail) =
+            address(registry).call(abi.encodeCall(registry.submit, (newId, EVIDENCE)));
+        _expectError(okFail, dataFail, _unauthorized(VENDOR, VENDOR_ROLE));
+
+        // 3. Admin memberikan VENDOR_ROLE kembali
+        registry.grantRole(VENDOR_ROLE, VENDOR);
+
+        // 4. Vendor kembali berhasil submit record baru & record lama tetap utuh
+        vm.prank(VENDOR);
+        registry.submit(newId, EVIDENCE);
+
+        (address oldVendor, , InspectionRegistryV2.Status oldStatus, ) = registry.records(ID);
+        require(oldVendor == VENDOR && oldStatus == InspectionRegistryV2.Status.SUBMITTED, "old record changed");
+
+        (address newVendor, , InspectionRegistryV2.Status newStatus, ) = registry.records(newId);
+        require(newVendor == VENDOR && newStatus == InspectionRegistryV2.Status.SUBMITTED, "regrant submit failed");
+    }
+
+    function testNonAdminCannotRegrantVendorRole() public {
+        registry.revokeRole(VENDOR_ROLE, VENDOR);
+
+        // Stranger (bukan admin) mencoba memberi VENDOR_ROLE kembali -> harus ditolak
+        vm.prank(STRANGER);
+        (bool ok, bytes memory data) =
+            address(registry).call(abi.encodeCall(registry.grantRole, (VENDOR_ROLE, VENDOR)));
+        _expectError(ok, data, _unauthorized(STRANGER, bytes32(0)));
+        require(!registry.hasRole(VENDOR_ROLE, VENDOR), "non-admin granted role");
+    }
+    }
+    
