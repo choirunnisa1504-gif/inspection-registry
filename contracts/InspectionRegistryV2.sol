@@ -85,6 +85,6 @@ contract InspectionRegistryV2 is AccessControl {
         revocationReasons[id] = reasonHash;
 
         emit StatusChanged(id, Status.APPROVED, Status.REVOKED, msg.sender);
-        emit InspectionRevoked(id, reasonHash, msg.sender);
+        emit InspectionRevoked(id, reasonHash, msg.sender);  
     }
 }
