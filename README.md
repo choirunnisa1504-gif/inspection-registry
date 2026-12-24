@@ -1,7 +1,7 @@
 # Laporan Praktikum Minggu 10–11 - InspectionRegistry Smart Contract
 
 ## Identitas & Metadata Repo
-- **Nama / NIM:** Choirunnisa (2313000019) *(sesuaikan bila ada rekan)*[cite: 13]
+- **Nama / NIM:** Choirunnisa (2313000019) *(sesuaikan bila ada rekan)*
 - **Repository:** `https://github.com/choirunnisa1504-gif/inspection-registry`
 - **Branch Aktif:** `praktikum/minggu-11`
 - **Commit Baseline:** `7e49df5` (Minggu 10)
